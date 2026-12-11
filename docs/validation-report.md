@@ -16,7 +16,7 @@ This confirms the app **applies its stated rules correctly and consistently**. I
 
 1. **Patients.** `tests/validation/build_cases.py` creates 400 made-up adults (age 18–96, 197 F / 203 M) from a fixed random seed (20261119), so the set is identical on every run. Each patient gets a clinical state, CAM or CAM-ICU, a random red-flag pattern, and **zero, one or several etiologies** (sometimes "Not yet known").
 2. **Independent reference.** The same file contains a second implementation of the rules, written in Python from the written rules (README "The rules" and "How the chart sentence is worded"), not copied from the app's code. It records the expected result for every patient in `tests/validation/cases.json`.
-3. **Comparison.** `tests/validation.test.js` runs the app's own rules (`logic.js`) on each patient and compares five fields: likelihood level, likelihood label, presentation, the Diagnosis text (word for word, including numbering and line breaks), and the diagnostic next steps.
+3. **Comparison.** `tests/validation.test.js` runs the app's own rules (the `ae-logic` block in `index.html`) on each patient and compares five fields: likelihood level, likelihood label, presentation, the Diagnosis text (word for word, including numbering and line breaks), and the diagnostic next steps.
 4. **Test strength.** 13 deliberate errors were planted, one at a time, in copies of the rules, to confirm the test fails when the rules are wrong.
 
 ## Case mix

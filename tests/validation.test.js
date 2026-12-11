@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const AE = require('../logic.js');
+const AE = require('./load-logic.js');
 
 const data = JSON.parse(fs.readFileSync(path.join(__dirname, 'validation', 'cases.json'), 'utf8'));
 const asSet = (list) => list.reduce((m, k) => { m[k] = true; return m; }, {});

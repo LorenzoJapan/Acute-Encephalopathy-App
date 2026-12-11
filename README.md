@@ -57,18 +57,16 @@ A primary brain or substance diagnosis is named as the diagnosis itself, with de
 
 Note: the 2020 consensus defines acute encephalopathy broadly. It covers any rapidly developing brain process, and DSM-5 includes intoxication and withdrawal as causes of delirium. This app follows the more specific clinical and coding convention: when a primary diagnosis explains the picture, name that diagnosis.
 
-All of the rules live in **`logic.js`**. The coma cut-off is one setting near the top of that file (`COMA_CUTOFF = -4`).
+All of the rules live in one clearly marked block of **`index.html`**: `<script id="ae-logic">`. The coma cut-off is one setting in that block (`COMA_CUTOFF = -4`).
 
 ## What's in this folder
 
 | File | What it is |
 |---|---|
-| `index.html` | The page that opens the app |
-| `logic.js` | The clinical rules (the file to review) |
-| `app.js` | The screens and buttons |
-| `styles.css` | Colors, fonts, sizes and the design tokens |
+| `index.html` | The whole app in one file: the styles and design tokens, the clinical rules (the `<script id="ae-logic">` block, the part to review) and the screens and buttons |
 | `sw.js` | Lets the app open with no signal after the first visit |
 | `manifest.webmanifest`, `icon*.png`, `icon.svg` | Home-screen name and icons |
+| `tests/load-logic.js` | Lets the tests read the rules straight from `index.html` |
 | `tests/logic.test.js` | 93 made-up test patients with the expected answers |
 | `tests/validation.test.js`, `tests/validation/` | Independent 400-patient validation (reference rules, cases, comparison) |
 | `docs/validation-report.md` | Validation results |
@@ -109,7 +107,7 @@ Tap **Aa** (top right on every screen) for **Appearance: Light / Dark** and **Te
 
 ## Design tokens
 
-All colours, type sizes, radii and motion come from these CSS variables in `styles.css`. Dark mode overrides the colours; Large text multiplies every type size by 1.15 through `--ae-ts`.
+All colours, type sizes, radii and motion come from these CSS variables at the top of the `<style>` block in `index.html`. Dark mode overrides the colours; Large text multiplies every type size by 1.15 through `--ae-ts`.
 
 ```css
 :root {
@@ -252,7 +250,7 @@ There are no accounts, no storage and no network calls. Answers stay on the phon
 ## Design
 
 - Muted teal for actions, warm clay and amber only for likelihood and warnings, and charcoal text.
-- Every text color passes WCAG AA (4.5:1). The ratios are noted in `styles.css`.
+- Every text color passes WCAG AA (4.5:1). The ratios are noted beside each colour in `index.html`.
 - Touch targets are at least 44 pt. The main button sits in the thumb zone.
 - Gentle transitions, all turned off when iOS Reduce Motion is on.
 - Built for iPhone 13 Pro Max (428 × 926) and larger, and adapts to smaller screens.

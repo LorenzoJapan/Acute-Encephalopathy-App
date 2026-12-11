@@ -4,7 +4,7 @@ Second independent validation set for the Acute Encephalopathy app: 200 new adul
 Separate from tests/validation/ (the 400-patient set): a different seed, a different way of drawing
 patients (every input drawn on its own, so unusual combinations turn up), and a reference written
 again from the README's written rules ("The rules" and "How the chart sentence is worded"). It does
-not reuse code from logic.js or from tests/validation/build_cases.py.
+not reuse code from the app (index.html) or from tests/validation/build_cases.py.
 
 Run:   python3 tests/validation-200/build_cases.py     (rewrites tests/validation-200/cases.json)
 Check: npm test

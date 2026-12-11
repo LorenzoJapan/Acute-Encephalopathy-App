@@ -12,7 +12,355 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="styles.css">
+<style>
+/* ==========================================================================
+   Design tokens
+   Every text pairing passes WCAG AA (>= 4.5:1) in both themes; meter bars
+   and focus rings (non-text) pass >= 3:1. Ratios are listed in the README.
+   Theme:     <html data-theme="light|dark">
+   Text size: <html data-text="standard|large">  (large = 115%)
+   ========================================================================== */
+:root {
+  color-scheme: light;
+
+  /* Colour: light */
+  --ae-ground: #F3F6F5;          /* app background */
+  --ae-surface: #FFFFFF;         /* cards, sheets */
+  --ae-ink: #1C2321;             /* primary text      16.01:1 on surface */
+  --ae-ink-2: #4A5754;           /* secondary text     7.55:1 on surface */
+  --ae-ink-3: #5E6B68;           /* muted text         5.56:1 on surface */
+  --ae-line: #D6E2DF;            /* hairlines, borders */
+  --ae-line-strong: #B9CCC8;     /* empty tick rings, grabber */
+  --ae-accent: #1F6B64;          /* teal text, icons, links, focus   5.77:1 on ground */
+  --ae-accent-strong: #174F4A;   /* "Present" ticks, step numbers    8.04:1 on tint */
+  --ae-accent-fill: #1F6B64;     /* primary button, selected chips   white text 6.28:1 */
+  --ae-accent-fill-pressed: #174F4A;
+  --ae-on-accent: #FFFFFF;
+  --ae-tint: #E4F1EE;            /* teal tint: step numbers, icon tile, low badge */
+  --ae-tint-2: #F1F8F6;          /* selected answer row */
+  --ae-high-fg: #8F3A16;         /* high likelihood, red flags  6.60:1 on high-bg */
+  --ae-high-bg: #FCEDE4;
+  --ae-mod-fg: #7A5300;          /* moderate, caution           6.10:1 on mod-bg */
+  --ae-mod-bg: #FBF1D9;
+  --ae-meter-low: #1F6B64;
+  --ae-meter-mod: #B07A00;
+  --ae-meter-high: #C2551F;
+  --ae-seg-track: #E3E9E7;       /* segmented control */
+  --ae-seg-thumb: #FFFFFF;
+  --ae-disabled-bg: #C9D6D3;     /* disabled button   5.05:1 */
+  --ae-disabled-fg: #4A5754;
+  --ae-tip-bg: #FFFFFF;          /* explanation bubble: white with dark text, both themes */
+  --ae-tip-fg: #1C2321;          /* 16.01:1 on tip-bg */
+  --ae-tip-line: #D6E2DF;
+  --ae-tip-link: #1F6B64;        /* Done on the white hover sheet  6.28:1 */
+  --ae-nav-bg: rgba(243, 246, 245, .92);
+  --ae-scrim: rgba(28, 35, 33, .32);
+  --ae-elev-1: 0 1px 2px rgba(28, 35, 33, .06);
+  --ae-elev-2: 0 6px 18px rgba(28, 35, 33, .08);
+  --ae-elev-sheet: 0 -8px 28px rgba(28, 35, 33, .14);
+
+  /* Type: SF Pro (system), sizes scale with --ae-ts */
+  --ae-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, sans-serif;
+  --ae-ts: 1;
+  --ae-fs-largetitle: calc(34px * var(--ae-ts));
+  --ae-fs-title2: calc(28px * var(--ae-ts));
+  --ae-fs-title3: calc(24px * var(--ae-ts));
+  --ae-fs-body: calc(17px * var(--ae-ts));
+  --ae-fs-callout: calc(15px * var(--ae-ts));
+  --ae-fs-sub: calc(14px * var(--ae-ts));
+  --ae-fs-footnote: calc(13px * var(--ae-ts));
+  --ae-fs-caption: calc(12px * var(--ae-ts));
+
+  /* Shape, motion */
+  --ae-r-card: 16px;
+  --ae-r-control: 12px;
+  --ae-r-button: 14px;
+  --ae-r-sheet: 20px;
+  --ae-r-pill: 999px;
+  --ae-touch: 44px;              /* Apple HIG minimum target */
+  --ae-safe-top: env(safe-area-inset-top, 0px);       /* status bar / Dynamic Island */
+  --ae-safe-bottom: env(safe-area-inset-bottom, 0px); /* home indicator */
+  --ae-desk: #DCE4E1;            /* page behind the iPhone frame on a computer */
+  --ae-ease: cubic-bezier(.2, .8, .2, 1);
+  --ae-dur: 220ms;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ae-ground: #0E1413;
+  --ae-surface: #172120;
+  --ae-ink: #E8EFED;             /* 14.12:1 on surface */
+  --ae-ink-2: #AFC0BC;           /*  8.70:1 on surface */
+  --ae-ink-3: #98AAA6;           /*  6.77:1 on surface */
+  --ae-line: #2C3A38;
+  --ae-line-strong: #46585A;
+  --ae-accent: #6CC4B9;          /*  9.07:1 on ground */
+  --ae-accent-strong: #93D9CF;   /*  7.71:1 on tint */
+  --ae-accent-fill: #1D6F67;     /*  white text 5.96:1 */
+  --ae-accent-fill-pressed: #175A54;
+  --ae-on-accent: #FFFFFF;
+  --ae-tint: #173A36;
+  --ae-tint-2: #12302C;
+  --ae-high-fg: #F4A882;         /*  7.64:1 on high-bg */
+  --ae-high-bg: #3A2117;
+  --ae-mod-fg: #EAC56A;          /*  8.67:1 on mod-bg */
+  --ae-mod-bg: #33290F;
+  --ae-meter-low: #6CC4B9;
+  --ae-meter-mod: #D9A520;
+  --ae-meter-high: #E07A4A;
+  --ae-seg-track: #22302E;
+  --ae-seg-thumb: #2E3E3B;
+  --ae-disabled-bg: #2A3634;
+  --ae-disabled-fg: #AFC0BC;
+  --ae-tip-bg: #FFFFFF;
+  --ae-tip-fg: #1C2321;
+  --ae-tip-line: #D6E2DF;
+  --ae-tip-link: #1F6B64;
+  --ae-nav-bg: rgba(14, 20, 19, .9);
+  --ae-scrim: rgba(0, 0, 0, .55);
+  --ae-elev-1: 0 1px 2px rgba(0, 0, 0, .4);
+  --ae-elev-2: 0 6px 18px rgba(0, 0, 0, .45);
+  --ae-elev-sheet: 0 -8px 28px rgba(0, 0, 0, .5);
+  --ae-desk: #050807;
+}
+
+html[data-text="large"] { --ae-ts: 1.15; }
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--ae-ground); }
+body { color: var(--ae-ink); font-family: var(--ae-font); font-size: var(--ae-fs-body); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+html, body, .app, .nav, .footer, .card, .likely, .doc, .opt, .chip, .seg, .sheet {
+  transition: background-color 250ms var(--ae-ease), color 250ms var(--ae-ease), border-color 250ms var(--ae-ease);
+}
+
+.app { position: relative; max-width: 430px; margin: 0 auto; height: 100%; height: 100dvh; padding-top: var(--ae-safe-top); display: flex; flex-direction: column; background: var(--ae-ground); }
+
+/* On a computer (mouse/trackpad, or any window 700 px or wider): show the app inside an iPhone 13 Pro Max
+   device shell (428 x 926 pt screen, black bezel, Dynamic Island, side buttons, home bar), with the same
+   top and bottom safe areas a real iPhone reserves. The whole phone scales down to fit shorter windows.
+   Real phones and tablets (touch) get the edge-to-edge layout. Same shell as the Acute MI Defined app. */
+.device-frame { display: contents; }
+.device-island, .device-home-bar, .device-btn { display: none; }
+@media (min-width: 700px), (hover: hover) and (pointer: fine) {
+  html, body { background: var(--ae-desk); overflow: hidden; }
+  .device-frame {
+    display: block; position: relative; width: 460px; height: 976px;
+    padding: 16px 16px 34px; background: #0b0b0c; border-radius: 64px;
+    box-shadow: 0 40px 90px -24px rgba(0, 0, 0, .55), 0 0 0 2px rgba(255, 255, 255, .05) inset;
+    margin: 20px 0 0 calc(50% - 230px);
+    transform: scale(var(--ae-frame-scale, 1)); transform-origin: top center;
+  }
+  .device-frame .app {
+    --ae-safe-top: 47px;
+    --ae-safe-bottom: 34px;
+    width: 428px; max-width: none; height: 926px; margin: 0;
+    border-radius: 46px; overflow: hidden;
+  }
+  .device-island {
+    display: block; position: absolute; top: 26px; left: 50%; transform: translateX(-50%);
+    width: 126px; height: 35px; background: #0b0b0c; border-radius: 20px; z-index: 80; pointer-events: none;
+  }
+  .device-home-bar {
+    display: block; position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    width: 134px; height: 5px; background: rgba(255, 255, 255, .7); border-radius: 3px; z-index: 80; pointer-events: none;
+  }
+  .device-btn { display: block; position: absolute; background: #0b0b0c; z-index: 1; }
+  .device-btn.side-mute { left: -3px; top: 118px; width: 3px; height: 26px; border-radius: 2px 0 0 2px; }
+  .device-btn.side-vol-up { left: -3px; top: 168px; width: 3px; height: 50px; border-radius: 2px 0 0 2px; }
+  .device-btn.side-vol-down { left: -3px; top: 228px; width: 3px; height: 50px; border-radius: 2px 0 0 2px; }
+  .device-btn.side-power { right: -3px; top: 190px; width: 3px; height: 78px; border-radius: 0 2px 2px 0; }
+}
+
+.nav { display: flex; align-items: center; gap: 4px; padding: 8px; border-bottom: 1px solid var(--ae-line); background: var(--ae-nav-bg); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.navbtn { min-width: var(--ae-touch); height: var(--ae-touch); display: flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--ae-accent); border-radius: 10px; cursor: pointer; font: inherit; font-size: var(--ae-fs-body); font-weight: 600; transition: background var(--ae-dur) var(--ae-ease), transform 120ms var(--ae-ease); }
+.navbtn:active { background: var(--ae-tint); transform: scale(.94); }
+.navtitle { flex: 1; text-align: center; font-size: var(--ae-fs-body); font-weight: 600; margin: 0; }
+.progress { height: 4px; background: var(--ae-line); margin: 6px 20px 0; border-radius: 4px; overflow: hidden; }
+.bar { height: 4px; background: var(--ae-accent-fill); border-radius: 4px; transition: width 420ms var(--ae-ease); }
+
+button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--ae-accent); outline-offset: 2px; }
+
+.scroll { flex: 1; overflow-y: auto; padding: 16px 20px 12px; -webkit-overflow-scrolling: touch; }
+.screen { display: flex; flex-direction: column; gap: 16px; animation: rise 320ms var(--ae-ease) both; }
+.screen.tight { gap: 12px; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ==========================================================================
+   Type
+   ========================================================================== */
+.eyebrow { font-size: var(--ae-fs-footnote); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ae-accent); margin: 0; }
+.h1 { font-size: var(--ae-fs-largetitle); line-height: 1.2; font-weight: 700; letter-spacing: -.01em; margin: 0; }
+.h2 { font-size: var(--ae-fs-title2); line-height: 1.21; font-weight: 700; letter-spacing: -.01em; margin: 0; }
+.lead { font-size: var(--ae-fs-body); line-height: 1.41; color: var(--ae-ink-2); margin: 0; }
+.micro { font-size: var(--ae-fs-footnote); line-height: 1.38; color: var(--ae-ink-2); margin: 0; }
+.section { font-size: var(--ae-fs-footnote); font-weight: 600; color: var(--ae-ink-2); text-transform: uppercase; letter-spacing: .05em; margin: 8px 4px 0; }
+
+/* ==========================================================================
+   Components
+   ========================================================================== */
+.card { background: var(--ae-surface); border: 1px solid var(--ae-line); border-radius: var(--ae-r-card); padding: 16px; box-shadow: var(--ae-elev-1); }
+.hero { width: 64px; height: 64px; border-radius: 18px; background: var(--ae-tint); color: var(--ae-accent-strong); display: flex; align-items: center; justify-content: center; }
+.homehead { display: flex; align-items: flex-start; justify-content: space-between; }
+
+.steps { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.steps li { display: flex; gap: 12px; align-items: flex-start; font-size: var(--ae-fs-callout); line-height: 1.4; }
+.num { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--ae-tint); color: var(--ae-accent-strong); font-size: var(--ae-fs-sub); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
+/* Answer rows */
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { display: flex; align-items: center; gap: 12px; min-height: 52px; width: 100%; padding: 10px 14px; text-align: left; background: var(--ae-surface); border: 1.5px solid var(--ae-line); border-radius: var(--ae-r-control); font: inherit; color: var(--ae-ink); cursor: pointer; transition: border-color var(--ae-dur) var(--ae-ease), background var(--ae-dur) var(--ae-ease), transform 120ms var(--ae-ease); }
+.opt:active { transform: scale(.985); }
+.opt.on { border-color: var(--ae-accent); background: var(--ae-tint-2); }
+.score { flex: none; width: 40px; height: 32px; border-radius: 8px; background: var(--ae-ground); color: var(--ae-ink); font-weight: 700; font-size: var(--ae-fs-callout); display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.opt.on .score { background: var(--ae-accent-fill); color: var(--ae-on-accent); }
+.otext { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.ot { font-size: var(--ae-fs-body); font-weight: 600; line-height: 1.3; }
+.od { font-size: var(--ae-fs-footnote); line-height: 1.38; color: var(--ae-ink-2); }
+.tick { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--ae-line-strong); display: flex; align-items: center; justify-content: center; color: var(--ae-on-accent); transition: all var(--ae-dur) var(--ae-ease); }
+.tick svg { opacity: 0; }
+.opt.on .tick { background: var(--ae-accent-fill); border-color: var(--ae-accent-fill); }
+.opt.on .tick svg { opacity: 1; animation: pop 260ms var(--ae-ease); }
+/* Compact rows (RASS): name only; the description opens on the selected row */
+.opts.compact { gap: 4px; }
+.opt.compact { min-height: var(--ae-touch); padding: 6px 12px; }
+.opt.compact .od { display: none; }
+.opt.compact.on .od { display: block; animation: rise 220ms var(--ae-ease) both; }
+
+/* Segmented control */
+.seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 3px; background: var(--ae-seg-track); border-radius: 11px; }
+.seg button { min-height: var(--ae-touch); border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: var(--ae-fs-callout); font-weight: 600; color: var(--ae-ink-2); cursor: pointer; transition: background var(--ae-dur) var(--ae-ease), color var(--ae-dur) var(--ae-ease), box-shadow var(--ae-dur) var(--ae-ease); }
+.seg button.on { background: var(--ae-seg-thumb); color: var(--ae-ink); box-shadow: var(--ae-elev-1); }
+
+/* Chips */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: var(--ae-touch); padding: 0 16px; border-radius: var(--ae-r-pill); border: 1.5px solid var(--ae-line); background: var(--ae-surface); font: inherit; font-size: var(--ae-fs-callout); font-weight: 500; color: var(--ae-ink); cursor: pointer; transition: all var(--ae-dur) var(--ae-ease); }
+.chip:active { transform: scale(.97); }
+.chip.on { background: var(--ae-accent-fill); border-color: var(--ae-accent-fill); color: var(--ae-on-accent); }
+
+/* Footer buttons */
+.footer { padding: 12px 20px calc(var(--ae-safe-bottom) + 12px); border-top: 1px solid var(--ae-line); display: flex; flex-direction: column; gap: 8px; background: var(--ae-ground); }
+.footer.row { flex-direction: row; }
+.footer.row > * { flex: 1; }
+.primary { min-height: 52px; border: 0; border-radius: var(--ae-r-button); background: var(--ae-accent-fill); color: var(--ae-on-accent); font: inherit; font-size: var(--ae-fs-body); font-weight: 600; cursor: pointer; transition: background var(--ae-dur) var(--ae-ease), transform 120ms var(--ae-ease); }
+.primary:active { transform: scale(.98); background: var(--ae-accent-fill-pressed); }
+.primary:disabled { background: var(--ae-disabled-bg); color: var(--ae-disabled-fg); cursor: not-allowed; transform: none; }
+.secondary { min-height: 52px; border: 1.5px solid var(--ae-accent); border-radius: var(--ae-r-button); background: transparent; color: var(--ae-accent); font: inherit; font-size: var(--ae-fs-body); font-weight: 600; cursor: pointer; transition: background var(--ae-dur) var(--ae-ease), transform 120ms var(--ae-ease); }
+.secondary:active { transform: scale(.98); background: var(--ae-tint); }
+.ghost { min-height: var(--ae-touch); border: 0; background: transparent; color: var(--ae-accent); font: inherit; font-size: var(--ae-fs-body); font-weight: 500; cursor: pointer; border-radius: 12px; }
+.ghost:active { background: var(--ae-tint); }
+.linkrow { display: flex; justify-content: center; gap: 4px; }
+.linkrow .ghost { padding: 0 10px; font-size: var(--ae-fs-callout); }
+
+/* Banners */
+.banner { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: var(--ae-r-card); background: var(--ae-high-bg); color: var(--ae-high-fg); font-size: var(--ae-fs-callout); line-height: 1.4; }
+.banner.mod { background: var(--ae-mod-bg); color: var(--ae-mod-fg); }
+.banner svg { flex: none; }
+.banner strong { display: block; font-weight: 700; }
+.banner.sm { padding: 10px 12px; font-size: var(--ae-fs-footnote); line-height: 1.38; align-items: center; }
+.banner.sm strong { display: inline; }
+
+/* ==========================================================================
+   Result
+   ========================================================================== */
+.likely { border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--ae-line); background: var(--ae-surface); box-shadow: var(--ae-elev-2); }
+.badge { align-self: flex-start; padding: 6px 12px; border-radius: var(--ae-r-pill); font-size: var(--ae-fs-footnote); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.lv-0 .badge { background: var(--ae-tint); color: var(--ae-accent); }
+.lv-1 .badge { background: var(--ae-mod-bg); color: var(--ae-mod-fg); }
+.lv-2 .badge { background: var(--ae-high-bg); color: var(--ae-high-fg); }
+.meter { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.meter span { height: 8px; border-radius: 4px; background: var(--ae-line); transition: background 500ms var(--ae-ease); }
+.lv-0 .meter span:nth-child(1) { background: var(--ae-meter-low); }
+.lv-1 .meter span:nth-child(-n+2) { background: var(--ae-meter-mod); }
+.lv-2 .meter span { background: var(--ae-meter-high); }
+.phen { font-size: var(--ae-fs-title3); line-height: 1.25; font-weight: 700; margin: 0; }
+.pdx { font-weight: 600; color: var(--ae-accent-strong); }
+/* Medical icons beside titles and headings */
+.qi { display: inline-block; flex: none; width: .9em; height: .9em; margin-right: .3em; vertical-align: -.1em; color: var(--ae-accent); }
+.qi svg { display: block; width: 100%; height: 100%; }
+.section .qi { width: 1.3em; height: 1.3em; vertical-align: -.3em; }
+.badge .qi, .card.alert .qi { color: inherit; }
+.badge .qi { width: 1.15em; height: 1.15em; vertical-align: -.25em; }
+.disclosure .qi { width: 1.2em; height: 1.2em; margin-right: 0; color: var(--ae-accent); }
+
+.row { display: flex; align-items: center; gap: 12px; min-height: 40px; border-bottom: 1px solid var(--ae-line); font-size: var(--ae-fs-callout); }
+.row:last-child { border-bottom: 0; }
+.row .lbl { flex: 1; }
+.yes { color: var(--ae-accent-strong); font-weight: 600; display: flex; align-items: center; gap: 4px; }
+.no { color: var(--ae-ink-3); display: flex; align-items: center; gap: 4px; }
+.next { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: var(--ae-fs-callout); line-height: 1.4; }
+.card.alert { background: var(--ae-high-bg); border-color: transparent; color: var(--ae-high-fg); box-shadow: none; }
+.card.alert .next { padding-left: 18px; }
+
+/* Disclosure row (Criteria) */
+.disclosure { width: 100%; min-height: var(--ae-touch); display: flex; align-items: center; gap: 8px; padding: 0 16px; border: 1px solid var(--ae-line); border-radius: var(--ae-r-card); background: var(--ae-surface); color: var(--ae-ink); font: inherit; font-size: var(--ae-fs-callout); font-weight: 600; cursor: pointer; box-shadow: var(--ae-elev-1); }
+.disclosure[aria-expanded="true"] { border-radius: var(--ae-r-card) var(--ae-r-card) 0 0; box-shadow: none; }
+.disclosure .count { margin-left: auto; font-weight: 400; color: var(--ae-ink-2); }
+.disclosure .chev { color: var(--ae-ink-3); transition: transform var(--ae-dur) var(--ae-ease); }
+.disclosure[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.crit { margin-top: -13px; border-top: 0; border-radius: 0 0 var(--ae-r-card) var(--ae-r-card); padding: 0 16px; animation: rise 220ms var(--ae-ease) both; }
+
+.diag { display: flex; flex-direction: column; gap: 10px; }
+.doc { white-space: pre-line; font-family: var(--ae-font); font-size: var(--ae-fs-callout); line-height: 1.45; background: var(--ae-surface); box-shadow: var(--ae-elev-1); color: var(--ae-ink); border: 1px solid var(--ae-line); border-radius: var(--ae-r-control); padding: 12px; }
+.copy { align-self: flex-start; min-height: var(--ae-touch); padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--ae-accent); background: transparent; color: var(--ae-accent); font: inherit; font-size: var(--ae-fs-callout); font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: all var(--ae-dur) var(--ae-ease); }
+.copy:active { transform: scale(.98); }
+.copy.done { background: var(--ae-accent-fill); border-color: var(--ae-accent-fill); color: var(--ae-on-accent); }
+
+/* ==========================================================================
+   Step 5 (cause): compact so every cause fits on one screen
+   ========================================================================== */
+.screen.compact { gap: 10px; position: relative; }
+.h2.sm { font-size: var(--ae-fs-title3); line-height: 1.25; }
+.titlerow { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.screen.compact .section { margin-top: 4px; }
+.chips.tight { gap: 6px; }
+.chip.sm { padding: 0 12px; }
+abbr[title] { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+.tipbubble { position: absolute; z-index: 5; max-width: 100%; white-space: pre-line; padding: 8px 12px; border-radius: 10px; background: var(--ae-tip-bg); color: var(--ae-tip-fg); border: 1px solid var(--ae-tip-line); font-size: var(--ae-fs-footnote); line-height: 1.38; box-shadow: var(--ae-elev-2); cursor: pointer; animation: tipin 180ms var(--ae-ease) both; }
+@keyframes tipin { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* ==========================================================================
+   About
+   ========================================================================== */
+.screen.about .card { display: flex; flex-direction: column; gap: 6px; }
+.screen.about .ot { margin: 0; }
+.screen.about .body { font-size: var(--ae-fs-callout); line-height: 1.47; color: var(--ae-ink); margin: 0; }
+.screen.about .refs .ot { font-size: var(--ae-fs-callout); margin-top: 6px; }
+.screen.about .refs .ot:first-child { margin-top: 0; }
+.screen.about .refs .body { font-size: var(--ae-fs-sub); line-height: 1.43; color: var(--ae-ink-2); overflow-wrap: anywhere; }
+.next .sub { margin: 4px 0 0; padding-left: 16px; display: flex; flex-direction: column; gap: 4px; list-style: disc; font-size: var(--ae-fs-sub); line-height: 1.43; color: var(--ae-ink-2); }
+.next .sub strong { color: var(--ae-ink); font-weight: 600; }
+/* Definition screen: compact so the definition and all five criteria fit on one screen */
+.screen.def .card { padding: 14px; }
+.screen.def .body, .screen.def .next { font-size: var(--ae-fs-sub); line-height: 1.43; }
+.screen.def .next { gap: 6px; }
+.colophon { text-align: center; padding: 8px 0 24px; }
+
+/* ==========================================================================
+   Display settings sheet (Light/Dark, Text size)
+   ========================================================================== */
+.sheet-backdrop { position: absolute; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center; background: var(--ae-scrim); animation: fade 200ms var(--ae-ease) both; }
+.sheet { width: 100%; max-width: 430px; background: var(--ae-surface); color: var(--ae-ink); border-radius: var(--ae-r-sheet) var(--ae-r-sheet) 0 0; padding: 8px 20px calc(var(--ae-safe-bottom) + 24px); box-shadow: var(--ae-elev-sheet); display: flex; flex-direction: column; gap: 12px; animation: sheetup 300ms var(--ae-ease) both; }
+@keyframes sheetup { from { transform: translateY(100%); } to { transform: none; } }
+.grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--ae-line-strong); margin: 0 auto; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--ae-touch); }
+.sheet-head h2 { margin: 0; font-size: var(--ae-fs-body); font-weight: 600; }
+.sheet-head .ghost { font-weight: 600; padding: 0 8px; }
+.sheet .section { margin: 4px 4px 0; }
+/* Hover text too tall for a bubble (e.g. Toxic) */
+.sheet.tipsheet { max-height: calc(100% - var(--ae-safe-top) - 16px); background: var(--ae-tip-bg); color: var(--ae-tip-fg); }
+.sheet.tipsheet .ghost { color: var(--ae-tip-link); }
+.sheet.tipsheet .grabber { background: var(--ae-tip-line); }
+.tipbody { min-height: 0; overflow-y: auto; white-space: pre-line; font-size: var(--ae-fs-footnote); line-height: 1.38; color: var(--ae-tip-fg); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
 <script>
   // Apply the saved Light/Dark and text size before first paint (no flash). Display settings only; no answers are stored.
   (function () {
@@ -34,7 +382,697 @@
   <div class="device-home-bar" aria-hidden="true"></div>
 </div>
 <noscript><p style="padding:20px">This app needs JavaScript turned on.</p></noscript>
-<script src="logic.js"></script>
-<script src="app.js"></script>
+<!-- The clinical rules. Everything that decides a result is in this block; the tests read it from here. -->
+<script id="ae-logic">
+/*
+ * Acute Encephalopathy App: the clinical rules.
+ * Everything that decides a result lives in this one block, so it can be
+ * reviewed and tested on its own (see tests/logic.test.js).
+ * Based on Slooter et al., Intensive Care Med 2020, and DSM-5 delirium criteria.
+ */
+(function (root) {
+  'use strict';
+
+  var RASS = [
+    { v: 4, t: 'Combative', d: 'Overtly combative or violent' },
+    { v: 3, t: 'Very agitated', d: 'Pulls at tubes or lines; aggressive' },
+    { v: 2, t: 'Agitated', d: 'Frequent purposeless movement' },
+    { v: 1, t: 'Restless', d: 'Anxious, movements not aggressive' },
+    { v: 0, t: 'Alert and calm', d: 'Spontaneously pays attention' },
+    { v: -1, t: 'Drowsy', d: 'Stays awake to voice, eye contact over 10 s' },
+    { v: -2, t: 'Light sedation', d: 'Briefly wakes to voice, eye contact under 10 s' },
+    { v: -3, t: 'Moderate sedation', d: 'Moves or opens eyes to voice, no eye contact' },
+    { v: -4, t: 'Deep sedation', d: 'No response to voice; moves to touch' },
+    { v: -5, t: 'Unarousable', d: 'No response to voice or touch' }
+  ];
+
+  var ACUTE = [
+    { id: 'yes', t: 'Yes, new or worse', d: 'Collateral confirms a recent change' },
+    { id: 'unsure', t: 'Not sure yet', d: 'Baseline unknown; result will be held one level lower' },
+    { id: 'no', t: 'No, this is their baseline', d: 'Points toward a chronic cognitive disorder' }
+  ];
+
+  var FEATS = [
+    { id: 'fluct', t: 'Fluctuating course', d: 'Behavior comes and goes or changes in severity during the day' },
+    { id: 'inatt', t: 'Inattention', d: 'Trouble focusing, easily distracted, loses track of what is said' },
+    { id: 'disorg', t: 'Disorganized thinking', d: 'Rambling or irrelevant talk, unclear or illogical flow of ideas' }
+  ];
+
+  // Delirium screening tool. Both use the same algorithm:
+  //   Feature 1 (acute change or fluctuation) AND Feature 2 (inattention)
+  //   AND (disorganized thinking OR altered consciousness).
+  // Altered consciousness is read from the RASS (anything other than 0), so it is not asked twice.
+  // The tools differ in how inattention and thinking are tested, and in which is Feature 3 vs 4.
+  var TOOLS = {
+    cam: {
+      name: 'CAM',
+      items: FEATS,
+      loc: 'Anything other than alert and calm, read from the RASS',
+      order: { loc: 4, disorg: 3 }
+    },
+    camicu: {
+      name: 'CAM-ICU',
+      items: [
+        { id: 'fluct', t: 'Fluctuating in the past 24 hours', d: 'Change in RASS, GCS or earlier delirium assessment' },
+        { id: 'inatt', t: 'Inattention: letters test', d: '“Squeeze when I say A” — SAVEAHAART: more than 2 errors' },
+        { id: 'disorg', t: 'Disorganized thinking', d: 'More than 1 error on 4 yes/no questions plus a 2-step command' }
+      ],
+      loc: 'RASS other than 0',
+      order: { loc: 3, disorg: 4 }
+    }
+  };
+
+  var FLAGS = [
+    { id: 'focal', t: 'Focal or one-sided signs', d: 'Weakness, gaze deviation, new aphasia', act: 'urgent CT or MRI' },
+    { id: 'seiz', t: 'Seizure, twitching or myoclonus', d: 'Or a prolonged post-seizure state', act: 'EEG for non-convulsive status' },
+    { id: 'mening', t: 'Fever with neck stiffness', d: 'Or clinical concern for meningoencephalitis', act: 'lumbar puncture' },
+    { id: 'fall', t: 'Fall or head injury on blood thinners', d: 'Risk of bleeding inside the skull', act: 'urgent head CT' }
+  ];
+
+  // Acronyms shown on step 5 chips, defined on hover (computer) or tap (iPhone).
+  var ABBR = {
+    CNS: 'central nervous system',
+    NCSE: 'non-convulsive status epilepticus',
+    ICH: 'intracerebral hemorrhage',
+    SAH: 'subarachnoid hemorrhage',
+    TBI: 'traumatic brain injury',
+    SDH: 'subdural hematoma'
+  };
+
+  // "Seizure/NCSE" -> "NCSE: non-convulsive status epilepticus"; '' when the label has no acronym.
+  function define(label) {
+    return (label.match(/\b[A-Z]{2,}\b/g) || []).filter(function (a) { return ABBR[a]; })
+      .map(function (a) { return a + ': ' + ABBR[a]; }).join(' \u00b7 ');
+  }
+
+  // What a step 5 chip shows on hover / tap: its own explanation and/or its acronym definitions.
+  function hint(c) {
+    return c.tip || define(c.s);
+  }
+
+  // group 'primary': a primary brain diagnosis, and group 'substance': a substance or medication diagnosis.
+  //   Both are named in their own right (the delirium or coma is how it presents, not "acute encephalopathy").
+  // group 'systemic': causes acting on the brain from outside, written as the named encephalopathy
+  //   ("Hepatic encephalopathy, manifesting as ..."), grouped by cat.
+  var CAUSES = [
+    { id: 'cns', group: 'primary', t: 'CNS infection', s: 'CNS infection', tip: 'CNS: central nervous system\nPrimary CNS meningoencephalitis, brain abscess, infectious ventriculitis etc.', dx: 'Primary CNS infection (meningitis or encephalitis)' },
+    { id: 'stroke', group: 'primary', t: 'Ischemic stroke', s: 'Ischemic stroke', dx: 'Acute ischemic stroke' },
+    { id: 'ich', group: 'primary', t: 'Intracerebral hemorrhage', s: 'ICH', tip: 'Intracerebral hemorrhage', dx: 'Intracerebral hemorrhage (ICH)' },
+    { id: 'sah', group: 'primary', t: 'Subarachnoid hemorrhage', s: 'SAH', tip: 'Subarachnoid hemorrhage', dx: 'Subarachnoid hemorrhage (SAH)' },
+    { id: 'sz', group: 'primary', t: 'Seizure, postictal or NCSE', s: 'Seizure/NCSE', dx: 'Seizure (postictal state or non-convulsive status)' },
+    { id: 'tumor', group: 'primary', t: 'Brain tumor or mass', s: 'Tumor/mass', dx: 'Brain tumor or mass' },
+    { id: 'tbi', group: 'primary', t: 'Traumatic brain injury', s: 'TBI', tip: 'Traumatic brain injury', dx: 'Traumatic brain injury (TBI)' },
+    { id: 'sdh', group: 'primary', t: 'Subdural hematoma', s: 'SDH', tip: 'Subdural hematoma', dx: 'Subdural hematoma (SDH)' },
+    { id: 'etohx', group: 'substance', t: 'Alcohol intoxication', s: 'Alcohol intoxication', dx: 'Alcohol intoxication' },
+    { id: 'drugx', group: 'substance', t: 'Drug intoxication/overdose', s: 'Drug intoxication/overdose', tip: 'Opioids\n• Fentanyl and fentanyl analogues, now the most common\n• Heroin\n• Nitazenes (newer, very potent synthetic opioids)\n• Xylazine (“tranq”), a sedative often mixed into fentanyl that doesn’t respond to naloxone\n\nStimulants\n• Methamphetamine and amphetamines\n• Cocaine, including crack\n• MDMA (ecstasy, “molly”)\n• Synthetic cathinones (“bath salts”, e.g. alpha-PVP, “flakka”)\n\nCannabinoids\n• Cannabis, especially high-potency edibles and concentrates\n• Synthetic cannabinoids (“K2”, “Spice”), which cause more severe agitation, psychosis and seizures\n\nDissociatives and hallucinogens\n• PCP\n• Ketamine\n• Dextromethorphan in high doses (over the counter, but misused)\n• LSD, psilocybin\n\nSedative-hypnotics\n• GHB/GBL\n• Non-prescribed or counterfeit benzodiazepines, including “designer” ones like bromazolam\n\nInhalants\n• Solvents and aerosols (toluene, butane), nitrous oxide (“whippets”)', dx: 'Drug intoxication/overdose due to [specify drug]' },
+    { id: 'etohwd', group: 'substance', t: 'Alcohol withdrawal', s: 'Alcohol withdrawal', dx: 'Alcohol withdrawal' },
+    { id: 'drugwd', group: 'substance', t: 'Drug withdrawal', s: 'Drug withdrawal', tip: 'Alcohol (AWS/DTs), benzodiazepines, baclofen, opioids withdrawal etc.', dx: 'Drug withdrawal' },
+    { id: 'toxidrome', group: 'substance', t: 'Toxidromes', s: 'Toxidromes', tip: 'Psychiatric medication toxidrome: a syndrome of altered mental status and neurologic and/or autonomic dysfunction resulting from toxicity, accumulation, overdose, interaction, or adverse reaction to psychotropic medications, producing a recognizable clinical pattern such as serotonin syndrome, anticholinergic toxicity, neuroleptic malignant syndrome, or lithium toxicity.', dx: 'Toxidrome: [specify toxidrome]' },
+    // One chip per encephalopathy category; tip = the underlying causes shown on hover / tap.
+    { id: 'septic', group: 'systemic', spec: ' due to [specify etiology]', t: 'Septic encephalopathy', s: 'Septic', tip: 'Septic encephalopathy is a global cerebral dysfunction caused by peripheral infection, with no direct CNS extension or cytokine mediated encephalopathy: cytokine storm, HLH, MAS.', doc: 'septic encephalopathy' },
+    { id: 'toxic', group: 'systemic', spec: ' due to [specify etiology]', t: 'Toxic encephalopathy', s: 'Toxic', tip: 'Toxic encephalopathy is a global cerebral dysfunction caused by exposure to toxic substances or accumulation of toxic metabolites, resulting in altered cognition, consciousness, behavior, or neurologic function.\n\nEnvironmental and Occupational Toxins\n• Carbon monoxide\n• Lead\n• Mercury\n• Manganese\n• Arsenic\n• Organic solvents (e.g., toluene, benzene, xylene)\n• Methanol\n• Ethylene glycol\n• Hydrogen sulfide\n• Pesticides (especially organophosphates)\n\nPrescription and Therapeutic Agents\n• Lithium\n• Tacrolimus\n• Cyclosporine\n• Ifosfamide\n• Methotrexate\n• Cefepime\n• Metronidazole\n• Acyclovir\n• Baclofen\n• Amiodarone (rarely)\n\nIndustrial and Other Chemical Exposures\n• Ammonia (inhalational exposure)\n• Formaldehyde\n• Carbon disulfide\n• Paint thinners\n• Degreasing agents\n• Heavy-metal mixtures', doc: 'toxic encephalopathy' },
+    { id: 'metabolic', group: 'systemic', spec: ' due to [specify etiology]', t: 'Metabolic encephalopathy', s: 'Metabolic', tip: 'Metabolic encephalopathy is a global cerebral dysfunction caused by:\n\nOrgan failure: hepatic encephalopathy; uremic encephalopathy, plus dialysis disequilibrium; pulmonary encephalopathy: hypercapnia (CO₂ narcosis) and hypoxemia; pancreatic encephalopathy\nGlycemic: hypoglycemia, DKA, hyperosmolar hyperglycemic state\nElectrolyte and osmolar: hypo- or hypernatremia; hyper- or hypocalcemia; hyper- or hypomagnesemia; hypophosphatemia; osmotic demyelination after overly rapid sodium correction\nAcid–base: severe acidemia, lactic acidosis\nNon-cirrhotic hyperammonemia: valproate, urea cycle disorders, portosystemic shunts, urease-producing UTI with retention\nEndocrine: myxedema coma, thyroid storm; adrenal crisis, panhypopituitarism\nRare: porphyria', doc: 'metabolic encephalopathy' },
+    { id: 'nutritional', group: 'systemic', spec: ' due to [specify etiology]', t: 'Nutritional encephalopathy', s: 'Nutritional', tip: 'Nutritional encephalopathy is a global cerebral dysfunction that can be caused by conditions like:\n\nWernicke’s encephalopathy (thiamine deficiency)\nVitamin B12 deficiency, folate deficiency\nPellagra (niacin deficiency)', doc: 'nutritional encephalopathy' },
+    { id: 'vascular', group: 'systemic', spec: ' due to [specify etiology]', t: 'Vascular encephalopathy', s: 'Vascular', tip: 'Vascular encephalopathy is a global cerebral dysfunction that can be caused by conditions like:\n\nDiffuse, not a focal stroke like hypoxic-ischemic (post-anoxic) encephalopathy or a low-flow or hypoperfusion encephalopathy (i.e. cardiogenic shock/severe heart failure).', doc: 'vascular encephalopathy' },
+    { id: 'autoimmune', group: 'systemic', spec: ' due to [specify etiology]', t: 'Autoimmune encephalopathy', s: 'Autoimmune', tip: 'Autoimmune encephalopathy is a global cerebral dysfunction that can be caused by conditions like:\n\nSteroid-responsive encephalopathy (Hashimoto’s encephalopathy, also called SREAT)\nAntibody-mediated encephalitis: NMDAR, LGI1, CASPR2, GABA-B, and others\nParaneoplastic encephalitis (intracellular antigens, T-cell mediated, poorer prognosis)\nPost-HSV autoimmune encephalitis\nImmune checkpoint inhibitor encephalitis\nADEM\nPrimary CNS vasculitis\nSystemic disease: neuropsychiatric lupus, neurosarcoidosis, Behçet’s, Susac syndrome', doc: 'autoimmune encephalopathy' },
+    { id: 'unk', group: 'unknown', t: 'Not yet known', s: 'Not yet known' }
+  ];
+
+  var ORDER = ['home', 'baseline', 'arousal', 'features', 'flags', 'cause', 'result'];
+
+  // RASS -4 or -5 (no response to voice) counts as coma.
+  // This is the one number to change if reviewers want RASS -3 included.
+  var COMA_CUTOFF = -4;
+
+  var LEVELS = ['Low likelihood', 'Moderate likelihood', 'High likelihood'];
+
+  function isComa(a) {
+    return typeof a.rass === 'number' && a.rass <= COMA_CUTOFF;
+  }
+
+  // Wording for depressed arousal: RASS -5 is coma, RASS -4 is stupor/coma.
+  function arousalTerm(rass) {
+    return rass <= -5 ? 'coma' : 'stupor/coma';
+  }
+
+  // Which screen comes next (dir = 1) or before (dir = -1), including the two shortcuts.
+  function nextScreen(screen, a, dir) {
+    var n = ORDER[ORDER.indexOf(screen) + dir];
+    if (dir > 0 && screen === 'baseline' && a.acute === 'no') n = 'result';
+    if (dir > 0 && screen === 'arousal' && isComa(a)) n = 'flags';
+    if (dir < 0 && screen === 'result' && a.acute === 'no') n = 'baseline';
+    if (dir < 0 && screen === 'flags' && isComa(a)) n = 'arousal';
+    return n || screen;
+  }
+
+  // Selecting "Not yet known" clears other causes; picking a real cause clears "Not yet known".
+  function toggleCause(causes, id) {
+    var m = Object.assign({}, causes);
+    m[id] = !m[id];
+    if (id === 'unk' && m.unk) m = { unk: true };
+    if (id !== 'unk' && m[id]) delete m.unk;
+    return m;
+  }
+
+  /*
+   * a = { acute: 'yes'|'unsure'|'no', rass: number|null,
+   *       tool: 'cam' (default) | 'camicu',
+   *       feats: {fluct, inatt, disorg}, dem: boolean,
+   *       flags: {focal, seiz, mening, fall}, causes: {stroke, ...} }
+   */
+  function evaluate(a) {
+    var f = a.feats || {}, flagsIn = a.flags || {}, causesIn = a.causes || {};
+    var coma = isComa(a);
+    var tool = TOOLS[a.tool] || TOOLS.cam;
+    var f1 = a.acute === 'yes' || a.acute === 'unsure' || !!f.fluct;
+    var loc = typeof a.rass === 'number' && a.rass !== 0 && !coma;
+    var positive = f1 && !!f.inatt && (!!f.disorg || loc);
+    var n = [f.fluct, f.inatt, f.disorg, loc].filter(Boolean).length;
+    var level, phenotype, summary;
+
+    // Checked top to bottom; the first match decides.
+    if (a.acute === 'no') {
+      level = 0; phenotype = 'Acute encephalopathy unlikely';
+      summary = 'No acute change from baseline. Consider a chronic neurocognitive disorder instead.';
+    } else if (coma) {
+      level = 2; phenotype = arousalTerm(a.rass) === 'coma' ? 'Coma' : 'Stupor/coma';
+      summary = 'Unresponsive to voice: the most severe level of depressed consciousness.';
+    } else if (positive && !a.dem) {
+      level = 2; phenotype = 'Delirium';
+      summary = tool.name + ' positive: acute change or fluctuation, inattention, and disorganized thinking or altered consciousness.';
+    } else if (positive && a.dem) {
+      level = 1; phenotype = 'Possible delirium on top of dementia';
+      summary = tool.name + ' positive, but known dementia could explain some features. Compare carefully with baseline.';
+    } else if (n >= 1) {
+      level = 1; phenotype = 'Subsyndromal delirium';
+      summary = tool.name + ' negative, but some features are present' + (f.inatt ? '.' : ': inattention, which the ' + tool.name + ' requires, is absent.');
+    } else {
+      level = 0; phenotype = 'No delirium features';
+      summary = 'Acute change reported, but ' + tool.name + ' features are absent. Look for other explanations.';
+    }
+
+    // Unknown baseline: hold the result one level lower, unless a fluctuating course confirms Feature 1.
+    if (a.acute === 'unsure' && !f.fluct && level > 0) {
+      level -= 1;
+      summary += ' Held one level lower until baseline is confirmed.';
+    }
+
+    // Motor subtype from RASS (not for coma or when no features).
+    var subtype = '';
+    if (a.acute !== 'no' && !coma && n >= 1) {
+      subtype = a.rass > 0 ? 'hyperactive' : (a.rass < 0 ? 'hypoactive' : 'mixed or undetermined');
+    }
+
+    var picked = CAUSES.filter(function (c) { return causesIn[c.id] && c.id !== 'unk'; });
+    var brain = picked.filter(function (c) { return c.group === 'primary'; });
+    var substance = picked.filter(function (c) { return c.group === 'substance'; });
+    var primary = brain.concat(substance);  // named in their own right
+    var systemic = picked.filter(function (c) { return c.group === 'systemic'; });
+    var phenDoc = coma ? arousalTerm(a.rass) : (phenotype === 'Subsyndromal delirium' ? 'subsyndromal delirium' : 'delirium');
+    var subDoc = subtype && subtype !== 'mixed or undetermined' ? subtype + ' ' : '';
+    var presentation = (phenotype === 'Possible delirium on top of dementia' ? 'possible ' : '') + subDoc + phenDoc;
+    // Known dementia with a new change: the Diagnosis always names it.
+    if (a.dem && a.acute !== 'no') presentation += coma ? ' with underlying dementia' : ' superimposed on dementia';
+
+    // "<diagnosis>, presenting with <presentation>".
+    var primaryDx = primary.map(function (c) { return c.dx; }).join(' and ');
+    if (primaryDx) primaryDx = primaryDx.charAt(0).toUpperCase() + primaryDx.slice(1);
+    var primaryLine = primaryDx + ', presenting with ' + presentation;
+    // Named encephalopathies, each named once (sepsis and infection without sepsis both write septic encephalopathy).
+    // Every Encephalopathy-section chip asks for the specific etiology.
+    var named = systemic.map(function (c) { return c.doc + (c.spec || ''); })
+      .filter(function (d, i, all) { return all.indexOf(d) === i; });
+    var cap = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
+
+    // Two or more contributing diagnoses: "Multifactorial <presentation> due to:" then a numbered list,
+    // primary brain diagnoses first, then encephalopathies, then substance/medication; each group A–Z.
+    var az = function (list) { return list.slice().sort(function (x, y) { x = x.toLowerCase(); y = y.toLowerCase(); return x < y ? -1 : x > y ? 1 : 0; }); };
+    var dxOf = function (c) { return c.dx; };
+    var contributors = az(brain.map(dxOf)).concat(az(named), az(substance.map(dxOf)));
+
+    var note;
+    if (level === 0) note = !a.dem ? 'Acute encephalopathy not supported at this time.'
+      : a.acute === 'no' ? 'Dementia at baseline; acute encephalopathy not supported at this time.'
+      : 'Acute encephalopathy not supported at this time; known dementia.';
+    else if (contributors.length >= 2) {
+      note = 'Multifactorial ' + presentation + ' due to:\n' +
+        contributors.map(function (t, i) { return (i + 1) + '. ' + cap(t); }).join('\n');
+    }
+    else if (primary.length) note = primaryLine + '.';
+    else if (named.length) note = cap(named[0]) + ', manifesting as ' + presentation + '.';
+    // No cause named (or "Not yet known"): describe the presentation only; "acute encephalopathy" needs an etiology.
+    else note = cap(presentation) + ', etiology not yet identified.';
+
+    // Red flags always show, whatever the likelihood.
+    var flags = FLAGS.filter(function (x) { return flagsIn[x.id]; });
+    var nextSteps = flags.map(function (x) { return x.t + ': ' + x.act + '.'; });
+    if (level > 0 && !picked.length) nextSteps.push('No cause named yet: consider brain imaging.');
+
+    var skip = coma || a.acute === 'no';
+    var criteria = [
+      { label: 'Acute change', met: a.acute === 'yes', status: a.acute === 'yes' ? 'Yes' : (a.acute === 'unsure' ? 'Unsure' : 'No') },
+      { label: 'Arousal (RASS)', met: coma, neutral: !coma, status: typeof a.rass !== 'number' ? 'Not scored' : (a.rass > 0 ? '+' : (a.rass < 0 ? '−' : '')) + Math.abs(a.rass) + (coma ? ' · ' + arousalTerm(a.rass) : '') }
+    ];
+    var feature = function (num, label, met) {
+      return { num: num, label: 'Feature ' + num + ' · ' + label, met: !skip && met, status: skip ? 'Skipped' : (met ? 'Present' : 'Absent') };
+    };
+    criteria = criteria.concat([
+      feature(1, 'Acute change or fluctuation', f1),
+      feature(2, 'Inattention', !!f.inatt),
+      feature(tool.order.disorg, 'Disorganized thinking', !!f.disorg),
+      feature(tool.order.loc, 'Altered consciousness', loc)
+    ].sort(function (x, y) { return x.num - y.num; }));
+
+    return {
+      tool: tool.name,
+      level: level,
+      levelText: LEVELS[level],
+      phenotype: phenotype,
+      subtype: subtype,
+      title: subtype && !coma && level > 0 ? phenotype + ' · ' + subtype : phenotype,
+      summary: summary,
+      primaryDx: level > 0 ? primaryDx : '',
+      note: note,
+      flags: flags,
+      noCause: level > 0 && !picked.length,
+      nextSteps: nextSteps,
+      criteria: criteria
+    };
+  }
+
+  var api = {
+    RASS: RASS, ACUTE: ACUTE, FEATS: FEATS, TOOLS: TOOLS, FLAGS: FLAGS, CAUSES: CAUSES, ABBR: ABBR, define: define, hint: hint, ORDER: ORDER,
+    COMA_CUTOFF: COMA_CUTOFF, isComa: isComa, arousalTerm: arousalTerm, nextScreen: nextScreen, toggleCause: toggleCause, evaluate: evaluate
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.AE = api;
+})(this);
+</script>
+<!-- Screens and taps. -->
+<script>
+/* Acute Encephalopathy App: screens and taps. The clinical rules are in the ae-logic block above. */
+(function () {
+  'use strict';
+  var AE = window.AE;
+
+  var ICON = {
+    back: '<svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg>',
+    tick: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>',
+    yes: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>',
+    no: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    warn: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4"/><path d="M12 17.5v.01"/></svg>',
+    copy: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+    chev: '<svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 1 6 6-6 6"/></svg>',
+    brain: '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3.5a3 3 0 0 0-3 3v.2A3 3 0 0 0 4 9.6a3 3 0 0 0 .6 4.9A3 3 0 0 0 7 19a2.5 2.5 0 0 0 5 .5V5.5a2 2 0 0 0-2.5-2Z"/><path d="M14.5 3.5a3 3 0 0 1 3 3v.2A3 3 0 0 1 20 9.6a3 3 0 0 1-.6 4.9A3 3 0 0 1 17 19a2.5 2.5 0 0 1-5 .5"/></svg>'
+  };
+
+  // Medical icons beside step titles, step 5 section headings and result headings (sized by CSS: .qi).
+  var QI = {
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    clipcheck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6a1 1 0 0 1 1 1v1h1.5A1.5 1.5 0 0 1 19 6.5v14a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20.5v-14A1.5 1.5 0 0 1 6.5 5H8V4a1 1 0 0 1 1-1z"/><path d="M9 13.5l2 2 4-4"/></svg>',
+    alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4"/><path d="M12 17.5v.01"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+    brain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3.5a3 3 0 0 0-3 3v.2A3 3 0 0 0 4 9.6a3 3 0 0 0 .6 4.9A3 3 0 0 0 7 19a2.5 2.5 0 0 0 5 .5V5.5a2 2 0 0 0-2.5-2Z"/><path d="M14.5 3.5a3 3 0 0 1 3 3v.2A3 3 0 0 1 20 9.6a3 3 0 0 1-.6 4.9A3 3 0 0 1 17 19a2.5 2.5 0 0 1-5 .5"/></svg>',
+    pill: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9.5 9.5l5 5"/></svg>',
+    flask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6.5L4.6 18.8A1.5 1.5 0 0 0 5.9 21h12.2a1.5 1.5 0 0 0 1.3-2.2L14 9.5V3"/><path d="M7.2 15h9.6"/></svg>',
+    stetho: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v5a5 5 0 0 0 10 0V3"/><path d="M10 13v2a5 5 0 0 0 10 0v-1"/><circle cx="20" cy="12" r="2"/></svg>',
+    list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>'
+  };
+  function qi(name) { return '<span class="qi" aria-hidden="true">' + QI[name] + '</span>'; }
+
+  function fresh() {
+    return { screen: 'home', acute: null, rass: null, tool: 'cam', feats: {}, dem: false, flags: {}, causes: {}, copied: false, showCrit: false };
+  }
+  var s = fresh();
+
+  // Display preferences (Light/Dark, Standard/Large text). Stored on this device only; no answers are stored.
+  var prefs = { theme: null, text: 'standard' };
+  try { var saved = JSON.parse(localStorage.getItem('ae-display') || '{}'); prefs.theme = saved.theme || null; prefs.text = saved.text || 'standard'; } catch (e) {}
+  if (prefs.theme !== 'light' && prefs.theme !== 'dark') {
+    prefs.theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function applyPrefs() {
+    var el = document.documentElement;
+    el.setAttribute('data-theme', prefs.theme);
+    el.setAttribute('data-text', prefs.text);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', prefs.theme === 'dark' ? '#0E1413' : '#F3F6F5');
+    try { localStorage.setItem('ae-display', JSON.stringify(prefs)); } catch (e) {}
+  }
+  applyPrefs();
+
+  // On a computer the app shows in an iPhone 13 Pro Max shell (460 x 976 with the bezel); shrink it to fit a shorter window.
+  function fitFrame() {
+    var scale = Math.min(1, (window.innerHeight - 40) / 976, (window.innerWidth - 40) / 460);
+    document.documentElement.style.setProperty('--ae-frame-scale', String(Math.max(scale, 0.4)));
+  }
+  fitFrame();
+  window.addEventListener('resize', fitFrame);
+  var settingsOpen = false, sheetWasOpen = false, tipSheetWasOpen = false;
+
+  function esc(t) {
+    return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+  }
+
+  function option(action, value, on, title, detail, score, compact) {
+    return '<button type="button" class="opt' + (compact ? ' compact' : '') + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-action="' + action + '" data-value="' + esc(value) + '">' +
+      (score !== undefined ? '<span class="score">' + score + '</span>' : '') +
+      '<span class="otext"><span class="ot">' + esc(title) + '</span><span class="od">' + esc(detail) + '</span></span>' +
+      '<span class="tick" aria-hidden="true">' + ICON.tick + '</span></button>';
+  }
+
+  // How the app names the clinical state (About screen; the Features step shows its first half).
+  var STATE_RULE = 'Full CAM-positive means delirium; partial CAM features mean subsyndromal delirium; too obtunded to assess (RASS −4 or −5) means stupor/coma or coma. All map to the acute encephalopathy process.';
+
+  var SETTINGS_BTN = '<button type="button" class="navbtn" aria-label="Display settings" data-action="settings">Aa</button>';
+
+  function home() {
+    return '<div class="screen" style="padding-top:28px">' +
+      '<div class="homehead"><div class="hero">' + ICON.brain + '</div>' + SETTINGS_BTN + '</div>' +
+      '<p class="eyebrow">Bedside decision support</p>' +
+      '<h1 class="h1">Acute Encephalopathy</h1>' +
+      '<p class="lead">A five-step check that turns what you see at the bedside into a likelihood, a named presentation, and more specific diagnostic framework.</p>' +
+      '<div class="card"><ol class="steps">' +
+      '<li><span class="num">1</span><span><strong>Baseline.</strong> Is this a new change?</span></li>' +
+      '<li><span class="num">2</span><span><strong>Arousal.</strong> How awake is the patient (RASS)?</span></li>' +
+      '<li><span class="num">3</span><span><strong>Features.</strong> CAM, or CAM-ICU in the ICU.</span></li>' +
+      '<li><span class="num">4</span><span><strong>Red flags.</strong> Signs that need urgent imaging, EEG or LP.</span></li>' +
+      '<li><span class="num">5</span><span><strong>Cause.</strong> What is driving it?</span></li>' +
+      '</ol></div>' +
+      '<p class="micro">Based on Slooter et al., Intensive Care Med 2020, and the CAM / CAM-ICU. Supports clinical judgement; it does not replace it.</p></div>';
+  }
+
+  function baseline() {
+    return '<div class="screen"><h2 class="h2">' + qi('clock') + 'Is this an acute change from baseline?</h2>' +
+      '<p class="lead">New or worse over hours to days (under four weeks). Check with family, the facility or prior notes.</p>' +
+      '<div class="opts">' + AE.ACUTE.map(function (o) { return option('acute', o.id, s.acute === o.id, o.t, o.d); }).join('') + '</div>' +
+      '<p class="section" id="dem-label">Known dementia?</p>' +
+      '<div class="seg" role="group" aria-labelledby="dem-label">' +
+      '<button type="button" class="' + (s.dem ? '' : 'on') + '" aria-pressed="' + !s.dem + '" data-action="dem" data-value="no">No</button>' +
+      '<button type="button" class="' + (s.dem ? 'on' : '') + '" aria-pressed="' + s.dem + '" data-action="dem" data-value="yes">Yes</button>' +
+      '</div></div>';
+  }
+
+  function arousal() {
+    var coma = AE.isComa(s);
+    return '<div class="screen tight"><h2 class="h2 sm">' + qi('eye') + 'How awake is the patient?</h2>' +
+      '<p class="lead">RASS. Assess off sedation where you can.</p>' +
+      '<div class="opts compact">' + AE.RASS.map(function (o) {
+        var lbl = (o.v > 0 ? '+' : (o.v < 0 ? '−' : '')) + Math.abs(o.v);
+        return option('rass', o.v, s.rass === o.v, o.t, o.d, lbl, true);
+      }).join('') + '</div>' +
+      (coma ? '<div class="banner sm" role="status">' + ICON.warn + '<span><strong>Unresponsive to voice — ' + AE.arousalTerm(s.rass) + '.</strong> Features skipped; urgent search for the cause.</span></div>' : '') +
+      '</div>';
+  }
+
+  function features() {
+    var tool = AE.TOOLS[s.tool];
+    var loc = typeof s.rass === 'number' && s.rass !== 0;
+    return '<div class="screen tight"><h2 class="h2">' + qi('clipcheck') + 'Which features are present?</h2>' +
+      '<div class="seg" role="group" aria-label="Screening tool">' +
+      '<button type="button" class="' + (s.tool === 'cam' ? 'on' : '') + '" aria-pressed="' + (s.tool === 'cam') + '" data-action="tool" data-value="cam">CAM</button>' +
+      '<button type="button" class="' + (s.tool === 'camicu' ? 'on' : '') + '" aria-pressed="' + (s.tool === 'camicu') + '" data-action="tool" data-value="camicu">Run CAM-ICU</button>' +
+      '</div>' +
+      '<p class="lead">Tap all that apply. Delirium needs an acute change or fluctuation, plus inattention, plus disorganized thinking or altered consciousness.</p>' +
+      '<div class="opts">' + tool.items.map(function (o) { return option('feat', o.id, !!s.feats[o.id], o.t, o.d); }).join('') + '</div>' +
+      '<div class="card" style="display:flex;align-items:center;gap:12px">' +
+      '<span class="otext"><span class="ot" style="font-size:var(--ae-fs-callout)">Altered consciousness</span><span class="od">' + esc(tool.loc) + '</span></span>' +
+      '<span class="' + (loc ? 'yes' : 'no') + '" style="font-size:var(--ae-fs-callout)">' + (loc ? ICON.yes + 'Present' : 'Absent') + '</span></div>' +
+      '<p class="micro">Full CAM-positive means delirium; partial CAM features mean subsyndromal delirium.</p>' +
+      '</div>';
+  }
+
+  function flags() {
+    return '<div class="screen"><h2 class="h2">' + qi('alert') + 'Any neurological red flags?</h2>' +
+      '<p class="lead">These change what you order next. Tap all that apply, or none.</p>' +
+      '<div class="opts">' + AE.FLAGS.map(function (o) { return option('flag', o.id, !!s.flags[o.id], o.t, o.d); }).join('') + '</div></div>';
+  }
+
+  function chips(group) {
+    return '<div class="chips tight">' + AE.CAUSES.filter(function (c) { return c.group === group; }).map(function (c) {
+      var on = !!s.causes[c.id], def = AE.hint(c);
+      // Acronyms get a dotted underline and a hover definition (computer); a tap shows the bubble (iPhone).
+      var label = c.tip ? '<abbr title="' + esc(c.tip) + '">' + esc(c.s) + '</abbr>'
+        : esc(c.s).replace(/\b[A-Z]{2,}\b/g, function (a) { return AE.ABBR[a] ? '<abbr title="' + esc(AE.ABBR[a]) + '">' + a + '</abbr>' : a; });
+      return '<button type="button" class="chip sm' + (on ? ' on' : '') + '" aria-pressed="' + on + '" aria-label="' + esc(c.t + (def ? ' (' + def + ')' : '')) + '" data-action="cause" data-value="' + c.id + '">' + label + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function cause() {
+    var anyFlag = AE.FLAGS.some(function (x) { return s.flags[x.id]; });
+    return '<div class="screen compact"><div class="titlerow"><h2 class="h2 sm">' + qi('search') + 'What is driving it?</h2>' + chips('unknown') + '</div>' +
+      '<p class="micro">(choose all that apply)</p>' +
+      (anyFlag ? '<div class="banner mod sm" role="status">' + ICON.warn + '<span><strong>Red flags noted.</strong> Consider stroke, seizure, <abbr title="' + esc(AE.ABBR.CNS) + '">CNS</abbr> infection or head injury.</span></div>' : '') +
+      '<p class="section">' + qi('brain') + 'Primary brain related</p>' + chips('primary') +
+      '<p class="section">' + qi('pill') + 'Substance abuse/medication related</p>' + chips('substance') +
+      '<p class="section">' + qi('flask') + 'Encephalopathy related</p>' +
+      chips('systemic') +
+      (tipId ? '<div class="tipbubble" aria-hidden="true">' + esc(AE.hint(AE.CAUSES.filter(function (c) { return c.id === tipId; })[0])) + '</div>' : '') +
+      '</div>';
+  }
+
+  function result() {
+    var r = AE.evaluate(s);
+    var met = r.criteria.filter(function (c) { return c.met; }).length;
+    return '<div class="screen tight">' +
+      '<div class="likely lv-' + r.level + '" aria-live="polite">' +
+      '<span class="badge">' + qi('stetho') + r.levelText + '</span>' +
+      (r.primaryDx ? '<p class="micro pdx">Primary diagnosis: ' + esc(r.primaryDx) + '</p>' : '') +
+      '<p class="phen">' + esc(r.title) + '</p>' +
+      '<div class="meter" aria-hidden="true"><span></span><span></span><span></span></div>' +
+      '<p class="micro">' + esc(r.summary) + ' <span style="color:var(--ae-ink-3)">Criteria-based estimate; supports, does not replace, clinical judgement.</span></p></div>' +
+      // Red-flag actions and the "no cause yet" step live in one card (red when there are red flags).
+      (r.nextSteps.length ? '<div class="card' + (r.flags.length ? ' alert" role="alert' : '') + '">' +
+        (r.flags.length ? '<p class="micro" style="color:inherit;font-weight:700;margin-bottom:6px">' + qi('alert') + 'Red flags present: act on these first</p>' : '') +
+        '<ul class="next">' + r.nextSteps.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' : '') +
+      '<button type="button" class="disclosure" aria-expanded="' + s.showCrit + '" aria-controls="crit" data-action="crit">' + qi('list') + 'Criteria' +
+        '<span class="count">' + met + ' of ' + r.criteria.length + ' met</span><span class="chev">' + ICON.chev + '</span></button>' +
+      (s.showCrit ? '<div class="card crit" id="crit">' + r.criteria.map(function (c) {
+        return '<div class="row"><span class="lbl">' + esc(c.label) + '</span><span class="' + (c.met ? 'yes' : 'no') + '">' + (c.met ? ICON.yes : (c.neutral ? '' : ICON.no)) + esc(c.status) + '</span></div>';
+      }).join('') + '</div>' : '') +
+      '<p class="section">' + qi('doc') + 'Diagnosis</p><div class="diag">' +
+      '<div class="doc">' + esc(r.note) + '</div>' +
+      '<button type="button" class="copy' + (s.copied ? ' done' : '') + '" data-action="copy">' + ICON.copy + (s.copied ? 'Copied' : 'Copy Diagnostic Framework') + '</button></div>' +
+      '</div>';
+  }
+
+  function definition() {
+    return '<div class="screen about def tight">' +
+      '<h2 class="h2 sm">Acute encephalopathy</h2>' +
+      '<div class="card"><p class="body">Acute encephalopathy should be used to describe a rapidly developing (in less than 4 weeks) <strong>patho-biological brain process</strong> which is expressed clinically as either sub-syndromal delirium, delirium, stupor or coma and may have additional neurological features, such as seizures or extrapyramidal signs. The term acute encephalopathy is not recommended as a descriptor of clinical features that can be observed at the bedside.</p></div>' +
+      '<p class="section">Acute encephalopathy: Diagnostic Criteria</p>' +
+      '<div class="card"><ol class="next">' +
+      '<li>Altered state of alertness/consciousness</li>' +
+      '<li>Global decrease in all intellectual functions</li>' +
+      '<li>Presence of abnormal neurological findings suggestive of global dysfunction (asterixis, multi-focal myoclonus, seizures, diffuse UMN findings etc.)</li>' +
+      '<li>Variability minute to minute to hour to hour in abnormal neurological findings</li>' +
+      '<li>Absence of:<ul class="sub"><li><strong>Structural:</strong> ischemic stroke (including bilateral thalamic or top-of-the-basilar), multifocal emboli, cerebral venous sinus thrombosis, ICH/SAH/subdural, TBI, hydrocephalus/shunt failure, tumor or leptomeningeal disease</li><li><strong>Seizures:</strong> nonconvulsive status epilepticus, postictal state</li><li><strong>Infectious meningoencephalitis:</strong> bacterial, viral (HSV), fungal, and other CNS infection</li><li><strong>Primary neurodegenerative:</strong> prion disease and other rapidly progressive dementias</li></ul></li>' +
+      '</ol></div>' +
+      '</div>';
+  }
+
+  function about() {
+    return '<div class="screen about">' +
+      '<div><h2 class="h2">About</h2><p class="lead">What this app is based on, and what it is not.</p></div>' +
+      '<p class="section">What the app covers</p>' +
+      '<div class="card"><p class="ot">Clinical educational tool</p>' +
+      '<p class="body">For use by clinicians (physicians, advanced practice providers, and medical students) as an educational aid that assists in diagnosis framing of altered mental status and acute encephalopathy. It does not replace clinical judgment at all times by the primary physicians. Not a validated or regulatory-cleared medical device.</p></div>' +
+      '<div class="card"><p class="ot">How the app names the clinical state</p><p class="body">' + STATE_RULE + '</p></div>' +
+      '<div class="card"><p class="body">Guideline content © MDGadgetz, LLC. Modification or distribution of guideline content, including within software, requires express permission from the MDGadgetz LLC.</p></div>' +
+      '<p class="section">Privacy</p>' +
+      '<div class="card"><ul class="next">' +
+      '<li>No protected health information (PHI). The app has no text fields and never asks for names, record numbers or other patient identifiers.</li>' +
+      '<li>Answers stay on this device, are not saved, and clear when you tap New assessment or close the app.</li>' +
+      '<li>Nothing you enter is sent over the internet — no accounts, tracking or analytics. The app is downloaded from its web host; after that, everything runs on your device.</li>' +
+      '<li>Copy Diagnostic Framework places text only on this device’s clipboard.</li>' +
+      '<li>Designed for HIPAA-conscious use.</li>' +
+      '</ul></div>' +
+      '<p class="section">References</p>' +
+      '<div class="card refs">' +
+      '<p class="ot">Acute Encephalopathy Defined</p>' +
+      '<p class="body">1. Slooter AJC, Otte WM, Devlin JW, Arora RC, Bleck TP, Claassen J, et al. Updated nomenclature of delirium and acute encephalopathy: statement of ten Societies. Intensive Care Med. 2020;46(5):1020-2. doi:10.1007/s00134-019-05907-4</p>' +
+      '<p class="ot">Original CAM</p>' +
+      '<p class="body">1. Inouye SK, van Dyck CH, Alessi CA, Balkin S, Siegal AP, Horwitz RI. Clarifying confusion: the confusion assessment method. A new method for detection of delirium. Ann Intern Med. 1990;113(12):941-8.</p>' +
+      '<p class="ot">CAM-ICU</p>' +
+      '<p class="body">1. Ely EW, Margolin R, Francis J, May L, Truman B, Dittus R, et al. Evaluation of delirium in critically ill patients: validation of the Confusion Assessment Method for the Intensive Care Unit (CAM-ICU). Crit Care Med. 2001;29(7):1370-9. doi:10.1097/00003246-200107000-00012</p>' +
+      '<p class="ot">Original RASS</p>' +
+      '<p class="body">1. Sessler CN, Gosnell MS, Grap MJ, Brophy GM, O’Neal PV, Keane KA, et al. The Richmond Agitation-Sedation Scale: validity and reliability in adult intensive care unit patients. Am J Respir Crit Care Med. 2002;166(10):1338-44.</p>' +
+      '</div>' +
+      '<div class="colophon"><p class="micro">Developed by MDGadgetz LLC</p><p class="micro">Acute Encephalopathy app · version 1.0 · November 2026</p></div>' +
+      '</div>';
+  }
+
+  function segBtn(action, value, label, on) {
+    return '<button type="button" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '" data-action="' + action + '" data-value="' + value + '">' + label + '</button>';
+  }
+
+  function settingsSheet() {
+    return '<div class="sheet-backdrop"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">' +
+      '<div class="grabber" aria-hidden="true"></div>' +
+      '<div class="sheet-head"><h2 id="sheet-title" tabindex="-1">Display</h2><button type="button" class="ghost" data-action="closesettings">Done</button></div>' +
+      '<p class="section" id="theme-label">Appearance</p>' +
+      '<div class="seg" role="group" aria-labelledby="theme-label">' + segBtn('theme', 'light', 'Light', prefs.theme === 'light') + segBtn('theme', 'dark', 'Dark', prefs.theme === 'dark') + '</div>' +
+      '<p class="section" id="text-label">Text size</p>' +
+      '<div class="seg" role="group" aria-labelledby="text-label">' + segBtn('textsize', 'standard', 'Standard', prefs.text === 'standard') + segBtn('textsize', 'large', 'Large', prefs.text === 'large') + '</div>' +
+      '</div></div>';
+  }
+
+  // A hover too tall to fit above or below its chips opens as a sheet from the bottom instead of a bubble.
+  function tipSheet(c) {
+    return '<div class="sheet-backdrop" data-close="tip"><div class="sheet tipsheet" role="dialog" aria-modal="true" aria-labelledby="tip-title">' +
+      '<div class="grabber" aria-hidden="true"></div>' +
+      '<div class="sheet-head"><h2 id="tip-title" tabindex="-1">' + esc(c.t) + '</h2><button type="button" class="ghost" data-action="closetip">Done</button></div>' +
+      '<div class="tipbody">' + esc(AE.hint(c)) + '</div>' +
+      '</div></div>';
+  }
+
+  var SCREENS = { definition: definition, about: about, home: home, baseline: baseline, arousal: arousal, features: features, flags: flags, cause: cause, result: result };
+  var LABELS = { home: 'Start assessment', cause: 'See result', result: 'New assessment' };
+
+  var root = document.getElementById('app');
+  var lastScreen = null;
+  var tipId = null;  // which step 5 chip's explanation bubble is showing (stays until the next tap)
+
+  function render() {
+    var idx = AE.ORDER.indexOf(s.screen);
+    var disabled = (s.screen === 'baseline' && !s.acute) || (s.screen === 'arousal' && s.rass === null);
+    var nav = s.screen === 'home' ? '' :
+      '<div><div class="nav"><button type="button" class="navbtn" aria-label="Back" data-action="back">' + ICON.back + '</button>' +
+      '<h1 class="navtitle">' + (s.screen === 'definition' ? 'Definition' : s.screen === 'about' ? 'About' : s.screen === 'result' ? 'Result' : 'Step ' + idx + ' of 5') + '</h1>' + SETTINGS_BTN + '</div>' +
+      (s.screen === 'about' || s.screen === 'definition' ? '' :
+      '<div class="progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="' + Math.min(idx, 5) + '">' +
+      '<div class="bar" style="width:' + Math.min(idx, 5) * 20 + '%"></div></div>') + '</div>';
+
+    var scrollTop = root.querySelector('.scroll') ? root.querySelector('.scroll').scrollTop : 0;
+    root.innerHTML = nav +
+      '<main class="scroll">' + SCREENS[s.screen]() + '</main>' +
+      (s.screen === 'about' || s.screen === 'definition' ? '' :
+      '<div class="footer' + (s.screen === 'result' ? ' row' : '') + '">' +
+      (s.screen === 'result' ? '<button type="button" class="secondary" data-action="edit">Edit answers</button>' : '') +
+      '<button type="button" class="primary" data-action="next"' + (disabled ? ' disabled' : '') + '>' + (LABELS[s.screen] || 'Continue') + '</button>' +
+      (s.screen === 'home' ? '<div class="linkrow"><button type="button" class="ghost" data-action="definition">Acute encephalopathy definition</button>' +
+        '<button type="button" class="ghost" data-action="about">About</button></div>' : '') + '</div>') +
+      (settingsOpen ? settingsSheet() : '');
+
+    // Same screen: keep scroll position and skip the entrance animation.
+    var sc = root.querySelector('.scroll');
+    if (s.screen === lastScreen) { sc.scrollTop = scrollTop; sc.firstChild.style.animation = 'none'; }
+    lastScreen = s.screen;
+    // The settings sheet slides up once; later redraws (e.g. switching theme) keep it still.
+    if (settingsOpen && sheetWasOpen) root.querySelectorAll('.sheet-backdrop, .sheet').forEach(function (el) { el.style.animation = 'none'; });
+    sheetWasOpen = settingsOpen;
+
+    // Place the explanation bubble below its chip's group when it fits on screen, otherwise above; keep it inside the edges.
+    var tip = root.querySelector('.tipbubble'), chip = tipId && root.querySelector('[data-action="cause"][data-value="' + tipId + '"]');
+    var sheetShown = false;
+    if (tip && chip) {
+      var w = tip.parentNode.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
+      // Clear the chip's whole group, so the bubble never covers a neighbouring chip.
+      var group = chip.parentNode, gr = group.getBoundingClientRect(), vr = sc.getBoundingClientRect();
+      var fitsBelow = th <= vr.bottom - gr.bottom - 6, fitsAbove = th <= gr.top - vr.top - 6;
+      if (!fitsBelow && !fitsAbove) {
+        // Too tall for the screen either way: show the whole text in a sheet instead.
+        tip.parentNode.removeChild(tip);
+        root.insertAdjacentHTML('beforeend', tipSheet(AE.CAUSES.filter(function (c) { return c.id === tipId; })[0]));
+        if (tipSheetWasOpen) root.querySelectorAll('.sheet-backdrop, .sheet').forEach(function (el) { el.style.animation = 'none'; });
+        sheetShown = true;
+      } else {
+        var below = fitsBelow;
+        tip.style.top = (below ? group.offsetTop + group.offsetHeight + 6 : group.offsetTop - th - 6) + 'px';
+        tip.style.left = Math.max(0, Math.min(w - tw, chip.offsetLeft + chip.offsetWidth / 2 - tw / 2)) + 'px';
+      }
+    }
+    tipSheetWasOpen = sheetShown;
+  }
+
+  function closeTipSheet() {
+    var id = tipId;
+    tipId = null;
+    render();
+    var c = root.querySelector('[data-action="cause"][data-value="' + id + '"]');
+    if (c) c.focus({ preventScroll: true });
+  }
+
+  function toggle(key, id) {
+    var m = Object.assign({}, s[key]);
+    m[id] = !m[id];
+    s[key] = m;
+  }
+
+  function closeSettings() {
+    settingsOpen = false;
+    render();
+    var btn = root.querySelector('[data-action="settings"]');
+    if (btn) btn.focus({ preventScroll: true });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (settingsOpen) closeSettings();
+    else if (tipSheetWasOpen) closeTipSheet();
+  });
+
+  root.addEventListener('click', function (e) {
+    if (e.target.classList && e.target.classList.contains('sheet-backdrop')) { if (e.target.getAttribute('data-close') === 'tip') closeTipSheet(); else closeSettings(); return; }
+    var b = e.target.closest('[data-action]');
+    if (!b) { if (tipId) { tipId = null; render(); } return; }  // a tap anywhere else closes the bubble
+    if (b.disabled) return;
+    var v = b.getAttribute('data-value');
+    if (b.getAttribute('data-action') !== 'cause') tipId = null;
+    var focusKey = b.getAttribute('data-action') + ':' + v;
+    switch (b.getAttribute('data-action')) {
+      case 'acute': s.acute = v; break;
+      case 'rass': s.rass = Number(v); break;
+      case 'feat': toggle('feats', v); break;
+      case 'dem': s.dem = v === 'yes'; break;
+      case 'tool': if (s.tool !== v) { s.tool = v; s.feats = {}; } break;
+      case 'flag': toggle('flags', v); break;
+      case 'cause':
+        s.causes = AE.toggleCause(s.causes, v);
+        var hasHint = AE.hint(AE.CAUSES.filter(function (c) { return c.id === v; })[0]);
+        tipId = hasHint && tipId !== v ? v : null;  // tapping the same chip again closes its bubble
+        break;
+      case 'back': s.screen = s.screen === 'about' || s.screen === 'definition' ? 'home' : AE.nextScreen(s.screen, s, -1); s.copied = false; break;
+      case 'definition': s.screen = 'definition'; break;
+      case 'about': s.screen = 'about'; break;
+      case 'crit': s.showCrit = !s.showCrit; break;
+      case 'settings': settingsOpen = true; render(); var t = root.querySelector('#sheet-title'); if (t) t.focus({ preventScroll: true }); return;
+      case 'closesettings': closeSettings(); return;
+      case 'closetip': closeTipSheet(); return;
+      case 'theme': prefs.theme = v; applyPrefs(); break;
+      case 'textsize': prefs.text = v; applyPrefs(); break;
+      case 'edit': s.screen = 'baseline'; s.copied = false; break;
+      case 'copy':
+        try { navigator.clipboard.writeText(AE.evaluate(s).note); } catch (err) { /* clipboard unavailable */ }
+        s.copied = true; break;
+      case 'next':
+        if (s.screen === 'result') s = fresh();
+        else s.screen = AE.nextScreen(s.screen, s, 1);
+        break;
+    }
+    var changedScreen = s.screen !== lastScreen;
+    render();
+    // Keep keyboard / VoiceOver focus on the tapped control when staying on a screen (or on the sheet, if one opened).
+    var tipTitle = root.querySelector('#tip-title');
+    if (tipTitle) tipTitle.focus({ preventScroll: true });
+    else if (!changedScreen) {
+      var parts = focusKey.split(':');
+      var again = root.querySelector('[data-action="' + parts[0] + '"]' + (parts[1] !== 'null' ? '[data-value="' + parts[1] + '"]' : ''));
+      if (again) again.focus({ preventScroll: true });
+    } else {
+      var h = root.querySelector('.h1, .h2, .phen');
+      if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    }
+  });
+
+  render();
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+})();
+</script>
 </body>
 </html>

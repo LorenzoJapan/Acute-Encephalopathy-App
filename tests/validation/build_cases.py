@@ -3,7 +3,7 @@ Independent validation set for the Acute Encephalopathy app.
 
 Builds 400 made-up adult patients from a fixed random seed and works out the expected
 result for each one with a reference implementation written here, in Python, from the
-written rules (README "The rules" and "How the chart sentence is worded") -- not from logic.js.
+written rules (README "The rules" and "How the chart sentence is worded") -- not from the app's code (the ae-logic block in index.html).
 
 Run:   python3 tests/validation/build_cases.py      (rewrites tests/validation/cases.json)
 Check: npm test                                      (runs the app on every case and compares)

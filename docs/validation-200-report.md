@@ -18,14 +18,14 @@ This confirms, a second time and on different patients, that the app **applies i
 |---|---|---|
 | Seed | 20261119 | 20261120 |
 | How patients are drawn | From 10 clinical states (e.g. "hypoactive delirium") | Every input drawn on its own (baseline, RASS, each feature, dementia, tool, each red flag, 0–5 causes), so unusual combinations turn up |
-| Reference | Python, written from the README rules | Python, **written again** from the README rules; no code reused from `logic.js` or the first reference |
+| Reference | Python, written from the README rules | Python, **written again** from the README rules; no code reused from the app or the first reference |
 | Fields compared | 5 | 6 (adds the motor subtype) |
 
 ## Method
 
 1. **Patients.** `tests/validation-200/build_cases.py` creates 200 made-up adults (age 18–99, 104 F / 96 M) from a fixed seed, so the set is identical on every run.
 2. **Independent reference.** The same file holds a new implementation of the rules: the six rules checked top to bottom, the unsure-baseline adjustment, the motor subtype, and the Diagnosis wording (one brain or substance diagnosis *presenting with*, one encephalopathy *manifesting as*, two or more *Multifactorial* with brain A–Z, then encephalopathy A–Z, then substance A–Z).
-3. **Comparison.** `tests/validation200.test.js` runs the app's own rules (`logic.js`) on each patient and compares six fields, the Diagnosis word for word.
+3. **Comparison.** `tests/validation200.test.js` runs the app's own rules (the `ae-logic` block in `index.html`) on each patient and compares six fields, the Diagnosis word for word.
 4. **Test strength.** 17 deliberate errors were planted, one at a time, in copies of the rules, to confirm the test fails when the rules are wrong.
 
 ## Case mix

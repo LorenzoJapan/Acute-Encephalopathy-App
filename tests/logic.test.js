@@ -2,7 +2,7 @@
 // Each test is one made-up patient and the answer we expect.
 const test = require('node:test');
 const assert = require('node:assert');
-const AE = require('../logic.js');
+const AE = require('./load-logic.js');
 
 // CAM positive at RASS 0: Feature 1 (acute change, from step 1) + Feature 2 (inattention) + disorganized thinking.
 const all4 = { inatt: true, disorg: true };
